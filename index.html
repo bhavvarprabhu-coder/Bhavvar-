@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VFX Shot">
+<meta name="theme-color" content="#00a651">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>VFX shot sheet</title>
+<style>
+/* VOICE work tool for a busy set: dense, legible, fast thumbs
+   IDEA a VFX data wrangler's camera report clipped to a slate, on chroma-green
+   PICTURE live side-view of camera height, tilt, lens frustum and subject distance
+   COLOUR white paper, chroma green band, deep ink, tracking-tape pink for what's missing
+   TYPE system San Francisco (no network fonts, works offline)
+   LAYOUT laptop: form left, sticky diagram + figures right; phone: title, diagram, form, checklist */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07120d);--ink:light-dark(#0b1a12,#e6f3ea);--mut:light-dark(#4d5f55,#9db3a6);--green:#00a651;--gink:#04210f;--panel:light-dark(#f1f8f3,#0e2018);--line:light-dark(#cfe0d5,#21392c);--pink:#ff2e88;--field:light-dark(#ffffff,#0a1811)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Helvetica Neue",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:-apple-system,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+.top{background:var(--green);color:var(--gink);padding:max(14px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left))}
+.install{background:var(--gink);color:#fff;font-size:14px;padding:10px max(4vw,16px);display:none}
+.install b{color:#7dffb3}
+.top .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,46px)}
+.sync{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--gink);opacity:.45}
+.sync.on i{opacity:1;background:#fff;box-shadow:0 0 0 2px var(--gink)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 0;scrollbar-width:thin}
+.chip{flex:none;border:0;border-radius:8px 8px 0 0;padding:10px 14px 9px;background:color-mix(in srgb,var(--gink) 14%,transparent);color:var(--gink);font:600 15px -apple-system,system-ui,sans-serif;cursor:pointer;min-height:44px;text-align:left}
+.chip b{display:block;font:700 18px -apple-system,system-ui,sans-serif}
+.chip small{font-size:13px;opacity:.85}
+.chip.cur{background:var(--bg);color:var(--ink)}
+.chip.add{background:var(--gink);color:#fff;font-size:22px;padding-inline:18px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:20px max(4vw,16px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left));max-width:1320px;margin:0 auto}
+.aside{position:sticky;top:12px;align-self:start;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.fig{position:relative;height:300px;background:var(--field);border-radius:8px;border:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px 14px;margin-top:12px}
+.nums div{font-size:13px;color:var(--mut)}
+.nums b{display:block;font:700 22px -apple-system,system-ui,sans-serif;color:var(--ink);white-space:nowrap}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+section.grp{border-top:2px solid var(--ink);padding:14px 0 18px}
+section.grp:first-child{border-top:0;padding-top:0}
+section.grp h2{font-size:26px;margin-bottom:10px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px}
+.f{display:flex;flex-direction:column;gap:3px}
+.f.wide{grid-column:1/-1}
+.f label{font-size:13px;font-weight:600;color:var(--mut)}
+.f label em{font-style:normal;font-weight:400}
+input,select,textarea{font:16px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--green);outline-offset:1px}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.check label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);cursor:pointer;min-height:44px}
+.check input{width:22px;height:22px;min-height:0;margin:1px 0 0;accent-color:var(--green)}
+.check b{font-weight:600}
+.check span span{display:block;font-size:13px;color:var(--mut)}
+.check label.todo{border-left:5px solid var(--pink)}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0 12px}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button.b{font:600 15px -apple-system,system-ui,sans-serif;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.b.pri{background:var(--ink);color:var(--bg)}
+button.b.warn{border-color:var(--pink);color:var(--pink)}
+button.b.warn.arm{background:var(--pink);color:#fff}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.toast.show{opacity:1}
+.sample{background:var(--pink);color:#fff;font-size:13px;font-weight:600;padding:6px 10px;border-radius:6px;display:inline-block;margin-bottom:12px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.aside{display:contents}.aside>.card:first-child{order:-1}.aside>.card:last-child{order:1}.fig{height:340px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row"><h1>VFX shot sheet</h1><div class="sync" id="sync"><i></i><span>Saved on this iPad</span></div></div>
+  <nav class="chips" id="chips" aria-label="Shots"></nav>
+</header>
+<div class="install" id="install">To install: tap <b>Share</b> then <b>Add to Home Screen</b>. After that it opens from your Home Screen and works with no internet.</div>
+<main class="wrap">
+  <div id="formcol">
+    <div id="samplenote"></div>
+    <form id="form" autocomplete="off"></form>
+    <section class="grp">
+      <h2>VFX checklist</h2>
+      <div class="bar"><i id="bar"></i></div>
+      <ul class="check" id="check"></ul>
+    </section>
+  </div>
+  <aside class="aside">
+    <div class="card">
+      <h3 style="font-size:22px;margin-bottom:8px" id="figtitle">Camera setup</h3>
+      <div class="fig"><svg id="svg" role="img" aria-label="Side view of camera height, tilt, field of view and distance to subject"></svg></div>
+      <div class="nums" id="nums"></div>
+      <p class="hint">Side view. Field of view, framing and depth of field come from the sensor size, focal length, T-stop and focus distance. Sensor sizes for presets are approximate: confirm the active recording area with the camera department.</p>
+    </div>
+    <div class="card">
+      <h3 style="font-size:22px;margin-bottom:10px">Shot actions</h3>
+      <div class="btns">
+        <button class="b pri" type="button" id="dup">Duplicate shot</button>
+        <button class="b" type="button" id="copy">Copy sheet</button>
+        <button class="b dl" type="button" id="rep">Report (.html)</button>
+        <button class="b dl" type="button" id="csv">All shots (.csv)</button>
+        <button class="b dl" type="button" id="json">Backup (.json)</button>
+        <button class="b" type="button" id="imp">Import backup</button>
+        <button class="b warn" type="button" id="del">Delete shot</button>
+      </div>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <p class="note" id="dlnote">Exports open the iPad share sheet: Save to Files, AirDrop, Mail. Open the report and use Print to save a PDF. Make a backup at the end of each shoot day.</p>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const CAMS=[
+ ["ARRI Alexa 35 (4.6K 3:2 OG)",27.99,19.22],["ARRI Alexa Mini LF (4.5K OG)",36.70,25.54],["ARRI Alexa Mini (3.4K OG)",28.25,18.17],["ARRI Alexa 65",54.12,25.58],
+ ["RED V-Raptor 8K VV",40.96,21.60],["RED Komodo 6K",27.03,14.26],["Sony Venice 2 (8.6K 3:2)",35.9,24.0],["Sony FX6 / FX3 (FF)",35.6,23.8],
+ ["Blackmagic URSA Mini Pro 12K",27.03,14.25],["Blackmagic Pocket 6K",23.10,12.99],["Canon C70 (S35)",26.2,13.8],["Canon R5 / FF stills",36.0,24.0],["Custom",0,0]];
+const VFX=["Set extension","CG character / creature","Green / blue screen comp","FX sim (fire, smoke, water)","Cleanup / rig removal","Crowd multiplication","Screen replacement","Matte painting","Other"];
+const SEC=[
+ {t:"Slate",f:[["scene","Scene"],["shot","VFX shot ID"],["take","Take"],["date","Date","date"],["status","Status","sel",["Planned","Shooting","Shot","Needs pickup"]],["vfx","VFX work","sel",VFX],["desc","What happens in the shot","area"],["unit","Distance units","sel",["m","ft"]]]},
+ {t:"Camera",f:[["body","Camera body","sel",CAMS.map(c=>c[0])],["sw","Sensor width","num","mm"],["sh","Sensor height","num","mm"],["res","Resolution / format"],["fps","Frame rate","num","fps"],["shutter","Shutter angle","num","°"],["iso","ISO / EI","num"],["wb","White balance","num","K"],["nd","ND / filters"],["codec","Codec"]]},
+ {t:"Lens",f:[["lens","Lens series"],["serial","Lens serial no."],["focal","Focal length","num","mm"],["tstop","T-stop","num"],["focus","Focus distance","num","U"],["zoom","Prime or zoom","sel",["Prime","Zoom","Anamorphic prime","Anamorphic zoom"]]]},
+ {t:"Camera position",f:[["camH","Camera height (lens centre)","num","U"],["tilt","Tilt (+ up / − down)","num","°"],["roll","Roll / dutch","num","°"],["dist","Distance to subject","num","U"],["subjH","Subject height","num","U"],["rig","Rig","sel",["Tripod","Dolly","Crane / Technocrane","Steadicam","Handheld","Gimbal","Drone","Motion control"]],["move","Camera move","area"]]},
+ {t:"Plate and lighting",f:[["bg","Background","sel",["Green screen","Blue screen","Practical set","Location","LED volume"]],["markers","Tracking markers (count, type, colour)"],["tod","Time of day"],["weather","Weather / sun"],["light","Lighting notes","area"]]},
+ {t:"Crew and notes",f:[["vfxsup","VFX supervisor"],["dop","DOP / camera op"],["notes","Notes","area"]]}];
+const CHK=[
+ ["slate","Slate shows the VFX shot ID","So editorial and vendors can match the plate."],
+ ["grid","Lens distortion grid shot","Shoot the grid chart for this lens and focal length (every focal on a zoom)."],
+ ["markers","Tracking markers placed","Enough markers in frame, off the actor, contrasting with the screen."],
+ ["survey","Set measured","Camera height, distance, marker positions and set dimensions with a tape or laser."],
+ ["clean","Clean plate shot","Same camera move and exposure with no actors or rigs."],
+ ["hdri","HDRI captured","360° bracketed panorama from the CG subject's position."],
+ ["balls","Chrome and grey ball pass","Hold at the CG subject's position under the shot's lighting."],
+ ["chart","Colour chart in frame","Macbeth chart at the start of the take, in the key light."],
+ ["ref","Reference pass","Stand-in, maquette or eyeline stick for the CG element."],
+ ["lightref","Lighting reference photos","Light positions, types and gels photographed and noted."],
+ ["witness","Witness cameras rolling","For body or object tracking from other angles."],
+ ["scan","LiDAR or photogrammetry","Scan the set and key props."],
+ ["setphotos","Set and texture photos","Wide coverage and close-up texture of anything to be extended or replaced."],
+ ["meta","Lens metadata recorded","Cooke /i, ARRI LDS or encoder data saved with the take."]];
+const KEY="vfxshot.v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const uid=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const blank=()=>({id:uid(),created:Date.now(),scene:"",shot:"",take:"1",date:today(),status:"Planned",vfx:VFX[0],desc:"",unit:"m",body:CAMS[1][0],sw:"36.7",sh:"25.54",res:"",fps:"24",shutter:"180",iso:"800",wb:"5600",nd:"",codec:"ARRIRAW",lens:"",serial:"",focal:"35",tstop:"2.8",focus:"",zoom:"Prime",camH:"1.5",tilt:"0",roll:"0",dist:"4",subjH:"1.8",rig:"Tripod",move:"",bg:"Green screen",markers:"",tod:"",weather:"",light:"",vfxsup:"",dop:"",notes:"",chk:{}});
+const samples=()=>[
+ Object.assign(blank(),{id:"ex1",created:1,sample:true,scene:"42",shot:"RFT_010",take:"3",status:"Shooting",vfx:"CG character / creature",desc:"Dragon lands on the rooftop behind Maya; she turns and backs away to the parapet.",body:CAMS[1][0],sw:"36.7",sh:"25.54",res:"4.5K LF Open Gate",fps:"24",shutter:"180",iso:"800",wb:"4300",nd:"ND 0.6",lens:"Signature Prime",serial:"SP40-2217",focal:"40",tstop:"2.8",focus:"5.5",camH:"1.1",tilt:"12",dist:"5.5",subjH:"1.7",rig:"Dolly",move:"Slow 2 m push in on dolly track, boom up 30 cm at end.",bg:"Green screen",markers:"18 green-on-green crosses on screen, 6 pink tape on floor",tod:"Dusk (stage)",light:"Key 18K through 12x12 grid cloth, camera left, simulating last sun. Interactive flicker from 2 SkyPanels for wingbeat shadows.",vfxsup:"R. Iyer",dop:"K. Menon",chk:{slate:true,grid:true,markers:true,survey:true,chart:true}}),
+ Object.assign(blank(),{id:"ex2",created:2,sample:true,scene:"57",shot:"HWY_030",take:"1",status:"Planned",vfx:"FX sim (fire, smoke, water)",desc:"Wide: tanker explodes on the highway as the hero car passes in foreground.",body:CAMS[0][0],sw:"27.99",sh:"19.22",res:"4.6K 3:2 Open Gate",fps:"48",shutter:"172.8",iso:"400",wb:"5600",codec:"ARRIRAW",lens:"Master Anamorphic",focal:"50",tstop:"4",focus:"30",zoom:"Anamorphic prime",camH:"3.2",tilt:"-4",dist:"30",subjH:"3.5",rig:"Crane / Technocrane",move:"Locked off. Second unit locked-off for 3 extra passes.",bg:"Location",markers:"Natural features plus 4 cones on hard shoulder",tod:"Golden hour",weather:"Clear, sun behind camera right",chk:{slate:true}})];
+let S={shots:[],cur:null};
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&Array.isArray(j.shots))S=j}catch(e){}
+if(!S.shots.length){S.shots=samples();S.cur="ex1"}
+const cur=()=>S.shots.find(s=>s.id===S.cur)||S.shots[0];
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:NaN};
+const ok=v=>isFinite(v);
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800)};
+/* ---------- maths ---------- */
+function calc(s){
+ const sw=n(s.sw),sh=n(s.sh),f=n(s.focal),N=n(s.tstop),d=n(s.dist),fps=n(s.fps),ang=n(s.shutter);
+ const toMM=s.unit==="ft"?304.8:1000,r={};
+ if(ok(sw)&&ok(f)&&f>0){r.hfov=2*Math.atan(sw/(2*f))*180/Math.PI}
+ if(ok(sh)&&ok(f)&&f>0){r.vfov=2*Math.atan(sh/(2*f))*180/Math.PI}
+ if(ok(d)&&ok(sw)&&f>0){r.fw=d*sw/f;r.fh=d*sh/f}
+ if(ok(sw)&&ok(sh)&&f>0){const diag=Math.hypot(sw,sh);r.eq=f*43.27/diag;r.coc=diag/1500}
+ const fo=ok(n(s.focus))?n(s.focus):d;
+ if(r.coc&&ok(N)&&N>0&&ok(fo)&&fo>0){const H=f*f/(N*r.coc)+f,x=fo*toMM;r.near=x*(H-f)/(H+x-2*f)/toMM;r.far=x<H?x*(H-f)/(H-x)/toMM:Infinity;r.hyp=H/toMM}
+ if(ok(fps)&&ok(ang)&&fps>0&&ang>0){r.exp=fps*360/ang}
+ return r}
+const fx=(v,d=1)=>ok(v)?(+v.toFixed(d)).toString():"–";
+function nums(s,r){const u=s.unit;return [
+ ["Horizontal FOV",fx(r.hfov)+"°"],["Vertical FOV",fx(r.vfov)+"°"],
+ ["Frame width at subject",fx(r.fw,2)+" "+u],["Frame height at subject",fx(r.fh,2)+" "+u],
+ ["Depth of field",ok(r.near)?fx(r.near,2)+" – "+(r.far===Infinity?"∞":fx(r.far,2))+" "+u:"–"],
+ ["Hyperfocal",fx(r.hyp,1)+" "+u],["Exposure time",ok(r.exp)?"1/"+fx(r.exp,0)+" s":"–"],["Full-frame equivalent",fx(r.eq,0)+" mm"]]}
+/* ---------- diagram ---------- */
+function drawSVG(s,W,H,c){
+ const r=calc(s),camH=Math.max(0,n(s.camH)||0),d=Math.max(.1,n(s.dist)||1),sub=Math.max(.1,n(s.subjH)||1.7),tilt=(n(s.tilt)||0)*Math.PI/180,half=(r.vfov||40)*Math.PI/360,u=s.unit;
+ const L=56,R=24,T=18,B=40,worldW=d*1.35,worldH=Math.max(camH,sub)*1.35+.2;
+ const k=Math.min((W-L-R)/worldW,(H-T-B)/worldH),gy=H-B,X=x=>L+x*k,Y=y=>gy-y*k;
+ const cx=X(0),cy=Y(camH),maxX=worldW,ray=a=>{let dx=Math.cos(a),dy=Math.sin(a),t=(maxX)/Math.max(dx,.05);if(dy<0)t=Math.min(t,camH/-dy);if(dy>0)t=Math.min(t,(worldH-camH)/dy);if(dx<=0)t=0;return [X(dx*t),Y(camH+dy*t)]};
+ const a1=ray(tilt+half),a2=ray(tilt-half),ax=ray(tilt);
+ const sx=X(d),fw=Math.max(5,k*sub*.14);
+ const lbl=(x,y,t,anc="middle")=>`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${c.ink}" font-size="14" font-family="-apple-system,system-ui,sans-serif" font-weight="600" style="paint-order:stroke;stroke:${c.bg};stroke-width:4px">${esc(t)}</text>`;
+ let g=`<rect width="${W}" height="${H}" fill="${c.bg}"/>`;
+ g+=`<polygon points="${cx},${cy} ${a1} ${a2}" fill="${c.green}" fill-opacity=".16"/>`;
+ g+=`<line x1="${cx}" y1="${cy}" x2="${a1[0]}" y2="${a1[1]}" stroke="${c.green}" stroke-width="2"/><line x1="${cx}" y1="${cy}" x2="${a2[0]}" y2="${a2[1]}" stroke="${c.green}" stroke-width="2"/>`;
+ g+=`<line x1="${cx}" y1="${cy}" x2="${ax[0]}" y2="${ax[1]}" stroke="${c.ink}" stroke-dasharray="4 5" stroke-opacity=".55"/>`;
+ g+=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="${c.ink}" stroke-width="2"/>`;
+ for(let x=L;x<W;x+=14)g+=`<line x1="${x}" y1="${gy}" x2="${x-8}" y2="${gy+8}" stroke="${c.ink}" stroke-opacity=".25"/>`;
+ // subject: simple figure
+ const top=Y(sub),hr=Math.min(fw*.9,(gy-top)*.09);
+ g+=`<rect x="${sx-fw/2}" y="${top+hr*2}" width="${fw}" height="${gy-top-hr*2}" rx="${fw/2}" fill="${c.ink}" fill-opacity=".8"/><circle cx="${sx}" cy="${top+hr}" r="${hr}" fill="${c.ink}" fill-opacity=".8"/>`;
+ // camera
+ const cw=26,ch=16;
+ g+=`<line x1="${cx}" y1="${cy+ch/2}" x2="${cx}" y2="${gy}" stroke="${c.ink}" stroke-width="2"/><line x1="${cx}" y1="${gy}" x2="${cx-14}" y2="${gy}" stroke="${c.ink}" stroke-width="3"/>`;
+ g+=`<g transform="rotate(${-tilt*180/Math.PI} ${cx} ${cy})"><rect x="${cx-cw+6}" y="${cy-ch/2}" width="${cw}" height="${ch}" rx="3" fill="${c.ink}"/><rect x="${cx+6}" y="${cy-5}" width="9" height="10" fill="${c.pink}"/></g>`;
+ // dimensions
+ const hx=L-30;
+ g+=`<line x1="${hx}" y1="${cy}" x2="${hx}" y2="${gy}" stroke="${c.pink}" stroke-width="2"/><line x1="${hx-6}" y1="${cy}" x2="${hx+6}" y2="${cy}" stroke="${c.pink}" stroke-width="2"/>`;
+ g+=`<text x="${hx}" y="${(cy+gy)/2}" transform="rotate(-90 ${hx} ${(cy+gy)/2})" dy="-6" text-anchor="middle" fill="${c.ink}" font-size="14" font-weight="600" font-family="-apple-system,system-ui,sans-serif">${esc(fx(camH,2)+" "+u)}</text>`;
+ const dy=gy+24;
+ g+=`<line x1="${cx}" y1="${dy}" x2="${sx}" y2="${dy}" stroke="${c.pink}" stroke-width="2"/><line x1="${cx}" y1="${dy-6}" x2="${cx}" y2="${dy+6}" stroke="${c.pink}" stroke-width="2"/><line x1="${sx}" y1="${dy-6}" x2="${sx}" y2="${dy+6}" stroke="${c.pink}" stroke-width="2"/>`;
+ g+=lbl((cx+sx)/2,dy-6,fx(d,2)+" "+u+" to subject");
+ g+=lbl(cx+34,cy-ch-8,"Tilt "+fx(n(s.tilt)||0)+"°  ·  "+(s.focal||"?")+" mm","start");
+ if(ok(r.vfov))g+=lbl(Math.min(W-R-4,a1[0]-4),Math.max(T+14,a1[1]+16),"V FOV "+fx(r.vfov)+"°","end");
+ return g}
+function colors(){const cs=getComputedStyle(document.body);return {bg:cs.getPropertyValue("--field").trim()||"#fff",ink:cs.color,green:"#00a651",pink:"#ff2e88"}}
+function draw(){const s=cur(),svg=$("svg"),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const c=colors();c.bg=getComputedStyle(svg.parentElement).backgroundColor;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=drawSVG(s,W,H,c)}
+const ro=new ResizeObserver(draw);ro.observe($("svg"));
+/* ---------- render ---------- */
+function renderChips(){$("chips").innerHTML=S.shots.map(s=>{const done=CHK.filter(k=>s.chk&&s.chk[k[0]]).length;return `<button type="button" class="chip${s.id===cur().id?" cur":""}" data-id="${esc(s.id)}"><b>${esc(s.shot||"New shot")}</b><small>Sc ${esc(s.scene||"–")} · ${esc(s.status)} · ${done}/${CHK.length}</small></button>`}).join("")+`<button type="button" class="chip add" id="add" aria-label="Add shot">+</button>`}
+function fieldHTML(s,[k,l,t,x]){const id="f_"+k,u=x==="U"?s.unit:x,lab=`<label for="${id}">${esc(l)}${t==="num"&&u?` <em>(${esc(u)})</em>`:""}</label>`;
+ let inp;if(t==="sel")inp=`<select id="${id}" data-k="${k}">${x.map(o=>`<option${o===s[k]?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
+ else if(t==="area")inp=`<textarea id="${id}" data-k="${k}"></textarea>`;
+ else if(t==="num")inp=`<input id="${id}" data-k="${k}" type="text" inputmode="decimal">`;
+ else if(t==="date")inp=`<input id="${id}" data-k="${k}" type="date">`;
+ else inp=`<input id="${id}" data-k="${k}" type="text">`;
+ return `<div class="f${t==="area"||k==="body"?" wide":""}">${lab}${inp}</div>`}
+function renderForm(){const s=cur();$("form").innerHTML=SEC.map(g=>`<section class="grp"><h2>${g.t}</h2><div class="fields">${g.f.map(f=>fieldHTML(s,f)).join("")}</div></section>`).join("");
+ for(const el of $("form").querySelectorAll("[data-k]"))if(el.tagName!=="SELECT")el.value=s[el.dataset.k]??"";
+ $("samplenote").innerHTML=S.shots.some(x=>x.sample)?`<span class="sample">Example shots loaded. Edit them, or delete them when you start your own.</span>`:""}
+function renderCheck(){const s=cur();s.chk=s.chk||{};$("check").innerHTML=CHK.map(([k,t,d])=>`<li><label class="${s.chk[k]?"":"todo"}"><input type="checkbox" data-c="${k}"${s.chk[k]?" checked":""}><span><b>${esc(t)}</b><span>${esc(d)}</span></span></label></li>`).join("");
+ const done=CHK.filter(k=>s.chk[k[0]]).length;$("bar").style.width=(done/CHK.length*100)+"%"}
+function renderNums(){const s=cur(),r=calc(s);$("nums").innerHTML=nums(s,r).map(([a,b])=>`<div>${esc(a)}<b>${esc(b)}</b></div>`).join("");$("figtitle").textContent=(s.shot||"New shot")+" camera setup";draw()}
+function renderAll(){renderChips();renderForm();renderCheck();renderNums()}
+/* ---------- storage ---------- */
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Storage is full: export a backup")}}
+function changed(s){if(s.sample){delete s.sample}s.updated=Date.now();saveLocal()}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+/* ---------- events ---------- */
+$("form").addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const s=cur();s[k]=e.target.value;
+ if(k==="body"){const c=CAMS.find(c=>c[0]===s.body);if(c&&c[1]){s.sw=String(c[1]);s.sh=String(c[2]);$("f_sw").value=s.sw;$("f_sh").value=s.sh}}
+ if(k==="unit"){changed(s);renderForm();renderNums();$("f_unit").focus();return}
+ if(k==="shot"||k==="scene"||k==="status")renderChips();
+ changed(s);if(!S.shots.some(x=>x.sample))$("samplenote").innerHTML="";renderNums()});
+$("check").addEventListener("change",e=>{const k=e.target.dataset.c;if(!k)return;const s=cur();s.chk=s.chk||{};s.chk[k]=e.target.checked;changed(s);renderCheck();renderChips()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id==="add"){const p=cur(),s=blank();for(const k of ["scene","date","unit","body","sw","sh","res","fps","shutter","iso","wb","codec","lens","bg","vfxsup","dop"])s[k]=p[k];s.shot="";S.shots.push(s);S.cur=s.id;changed(s);renderAll();$("f_shot").focus();return}
+ S.cur=b.dataset.id;saveLocal();renderAll();resetDel()});
+$("dup").onclick=()=>{const p=cur(),s=JSON.parse(JSON.stringify(p));s.id=uid();s.created=Date.now();delete s.sample;s.shot=(p.shot||"Shot")+" copy";s.take="1";s.chk={};s.status="Planned";S.shots.splice(S.shots.indexOf(p)+1,0,s);S.cur=s.id;changed(s);renderAll();toast("Shot duplicated")};
+let armed=false;const resetDel=()=>{armed=false;$("del").classList.remove("arm");$("del").textContent="Delete shot"};
+$("del").onclick=async()=>{if(!armed){armed=true;$("del").classList.add("arm");$("del").textContent="Tap again to delete";setTimeout(resetDel,4000);return}
+ const s=cur();S.shots=S.shots.filter(x=>x.id!==s.id);
+ if(!S.shots.length){const b=blank();S.shots.push(b)}S.cur=S.shots[0].id;saveLocal();renderAll();resetDel();toast("Shot deleted")};
+function sheetText(s){const r=calc(s);let t=`VFX SHOT ${s.shot||""} | Scene ${s.scene} | Take ${s.take} | ${s.date}\n`;
+ for(const g of SEC){t+=`\n${g.t.toUpperCase()}\n`;for(const [k,l,ty,x] of g.f){if(s[k])t+=`  ${l}: ${s[k]}${ty==="num"&&x?" "+(x==="U"?s.unit:x):""}\n`}}
+ t+=`\nCOMPUTED\n`+nums(s,r).map(([a,b])=>`  ${a}: ${b}`).join("\n")+`\n\nCHECKLIST\n`+CHK.map(([k,l])=>`  [${s.chk&&s.chk[k]?"x":" "}] ${l}`).join("\n");return t}
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(sheetText(cur()));toast("Shot sheet copied")}catch(e){toast("Copy was blocked by the browser")}};
+const MIME={csv:"text/csv",json:"application/json",html:"text/html"};
+async function save(filename,data){const type=MIME[filename.split(".").pop()]||"text/plain";const file=new File([data],filename,{type});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:filename});return}}catch(e){if(e&&e.name==="AbortError")return}
+ const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast("Saved "+filename)}
+const fname=s=>(s.shot||"shot").replace(/[^\w.-]+/g,"_");
+$("csv").onclick=()=>{const keys=SEC.flatMap(g=>g.f.map(f=>f[0])),q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+ const rows=[[...SEC.flatMap(g=>g.f.map(f=>f[1])),"Checklist done",...CHK.map(c=>c[1])].map(q).join(",")];
+ for(const s of S.shots)rows.push([...keys.map(k=>s[k]),CHK.filter(c=>s.chk&&s.chk[c[0]]).length+"/"+CHK.length,...CHK.map(c=>s.chk&&s.chk[c[0]]?"yes":"no")].map(q).join(","));
+ save("vfx_shots_"+today()+".csv",rows.join("\r\n"))};
+$("json").onclick=()=>save("vfx_shots_backup_"+today()+".json",JSON.stringify({app:"vfx-shot-sheet",v:1,shots:S.shots},null,1));
+$("rep").onclick=()=>{const s=cur(),r=calc(s),c={bg:"#ffffff",ink:"#0b1a12",green:"#00a651",pink:"#ff2e88"};
+ const sec=SEC.map(g=>`<h2>${g.t}</h2><table>${g.f.map(([k,l,t,x])=>`<tr><th>${esc(l)}</th><td>${esc(s[k]||"–")}${t==="num"&&x&&s[k]?" "+esc(x==="U"?s.unit:x):""}</td></tr>`).join("")}</table>`).join("");
+ const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(s.shot)} VFX shot sheet</title><style>body{font:14px/1.45 Arial,sans-serif;color:#0b1a12;max-width:900px;margin:24px auto;padding:0 16px}h1{margin:0;font-size:28px}h2{font-size:16px;border-bottom:2px solid #0b1a12;margin:18px 0 6px}table{border-collapse:collapse;width:100%}th{text-align:left;width:40%;font-weight:600;color:#4d5f55}th,td{padding:4px 6px;border-bottom:1px solid #dde8e0;vertical-align:top}.head{background:#00a651;padding:12px 16px}.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.nums b{display:block;font-size:17px}svg{width:100%;height:auto;border:1px solid #dde8e0}@media print{body{margin:0}}</style></head><body><div class="head"><h1>VFX shot ${esc(s.shot)} · Scene ${esc(s.scene)} · Take ${esc(s.take)}</h1><div>${esc(s.date)} · ${esc(s.status)} · ${esc(s.vfx)}</div></div><h2>Camera setup</h2><svg viewBox="0 0 860 320" xmlns="http://www.w3.org/2000/svg">${drawSVG(s,860,320,c)}</svg><div class="nums">${nums(s,r).map(([a,b])=>`<div>${esc(a)}<b>${esc(b)}</b></div>`).join("")}</div>${sec}<h2>VFX checklist</h2><table>${CHK.map(([k,l])=>`<tr><th>${esc(l)}</th><td>${s.chk&&s.chk[k]?"Done":"Not done"}</td></tr>`).join("")}</table></body></html>`;
+ save("VFX_"+fname(s)+".html",html)};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.shots;if(!Array.isArray(arr))throw 0;let added=0;
+ for(const x of arr){if(!x||typeof x!=="object")continue;const s=Object.assign(blank(),x);for(const k in s)if(k!=="chk"&&typeof s[k]!=="string"&&typeof s[k]!=="number")delete s[k];s.chk=(x.chk&&typeof x.chk==="object")?x.chk:{};delete s.sample;const i=S.shots.findIndex(y=>y.id===s.id);if(i>=0)S.shots[i]=s;else S.shots.push(s);changed(s);added++}
+ S.cur=S.shots[S.shots.length-1].id;renderAll();toast(added+" shots imported")}catch(err){toast("That file isn't a shot sheet backup")}e.target.value=""};
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(!standalone)$("install").style.display="block";
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+renderAll();
+}
+</script>
+</body>
+</html>
