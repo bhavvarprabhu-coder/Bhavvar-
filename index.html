@@ -77,15 +77,16 @@ button.b.warn.arm{background:var(--pink);color:#fff}
 .toast.show{opacity:1}
 .sample{background:var(--pink);color:#fff;font-size:13px;font-weight:600;padding:6px 10px;border-radius:6px;display:inline-block;margin-bottom:12px}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.aside{display:contents}.aside>.card:first-child{order:-1}.aside>.card:last-child{order:1}.fig{height:340px}}
+@media(max-width:520px){.fig{height:260px}h1{font-size:30px}.nums b{font-size:19px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}section.grp h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="row"><h1>VFX shot sheet</h1><div class="sync" id="sync"><i></i><span>Saved on this iPad</span></div></div>
+  <div class="row"><h1>VFX shot sheet</h1><div class="sync" id="sync"><i></i><span>Saved on this device</span></div></div>
   <nav class="chips" id="chips" aria-label="Shots"></nav>
 </header>
-<div class="install" id="install">To install: tap <b>Share</b> then <b>Add to Home Screen</b>. After that it opens from your Home Screen and works with no internet.</div>
+<div class="install" id="install"><span id="insttext">To install: tap <b>Share</b> then <b>Add to Home Screen</b>. After that it opens from your Home Screen and works with no internet.</span> <button type="button" class="b" id="instbtn" hidden style="min-height:36px;padding:6px 12px;margin-left:6px">Install app</button></div>
 <main class="wrap">
   <div id="formcol">
     <div id="samplenote"></div>
@@ -115,7 +116,7 @@ button.b.warn.arm{background:var(--pink);color:#fff}
         <button class="b warn" type="button" id="del">Delete shot</button>
       </div>
       <input type="file" id="file" accept=".json,application/json" hidden>
-      <p class="note" id="dlnote">Exports open the iPad share sheet: Save to Files, AirDrop, Mail. Open the report and use Print to save a PDF. Make a backup at the end of each shoot day.</p>
+      <p class="note" id="dlnote">Exports open the share sheet: Save to Files, AirDrop, Mail. Open the report and use Print to save a PDF. Make a backup at the end of each shoot day.</p>
     </div>
   </aside>
 </main>
@@ -277,6 +278,10 @@ $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=
  for(const x of arr){if(!x||typeof x!=="object")continue;const s=Object.assign(blank(),x);for(const k in s)if(k!=="chk"&&typeof s[k]!=="string"&&typeof s[k]!=="number")delete s[k];s.chk=(x.chk&&typeof x.chk==="object")?x.chk:{};delete s.sample;const i=S.shots.findIndex(y=>y.id===s.id);if(i>=0)S.shots[i]=s;else S.shots.push(s);changed(s);added++}
  S.cur=S.shots[S.shots.length-1].id;renderAll();toast(added+" shots imported")}catch(err){toast("That file isn't a shot sheet backup")}e.target.value=""};
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(!standalone)$("install").style.display="block";
+if(/Android/i.test(navigator.userAgent))$("insttext").innerHTML="To install: tap Chrome's <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>. After that it works with no internet.";
+let deferred=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("instbtn").hidden=false});
+$("instbtn").onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("instbtn").hidden=true};
+addEventListener("appinstalled",()=>{$("install").style.display="none"});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
